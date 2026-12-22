@@ -79,6 +79,8 @@ export default function AdminProductsPage() {
 
   const [primaryImage1File, setPrimaryImage1File] = useState<File | null>(null);
   const [primaryImage2File, setPrimaryImage2File] = useState<File | null>(null);
+  const [existingPrimary1, setExistingPrimary1] = useState<string>("");
+  const [existingPrimary2, setExistingPrimary2] = useState<string>("");
   const [galleryFiles, setGalleryFiles] = useState<File[]>([]);
   const [existingGallery, setExistingGallery] = useState<string[]>([]);
 
@@ -102,6 +104,8 @@ export default function AdminProductsPage() {
     ]);
     setPrimaryImage1File(null);
     setPrimaryImage2File(null);
+    setExistingPrimary1("");
+    setExistingPrimary2("");
     setGalleryFiles([]);
     setExistingGallery([]);
     setModalOpen(true);
@@ -124,6 +128,8 @@ export default function AdminProductsPage() {
     );
     setPrimaryImage1File(null);
     setPrimaryImage2File(null);
+    setExistingPrimary1(p.primaryImage1 || "");
+    setExistingPrimary2(p.primaryImage2 || "");
     setGalleryFiles([]);
     setExistingGallery(p.galleryImages || []);
     setModalOpen(true);
@@ -131,8 +137,10 @@ export default function AdminProductsPage() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editing && (!primaryImage1File || !primaryImage2File)) {
-      toast.error("Please upload both Primary Image 1 and Primary Image 2");
+    const hasImg1 = Boolean(primaryImage1File || existingPrimary1);
+    const hasImg2 = Boolean(primaryImage2File || existingPrimary2);
+    if (!hasImg1 || !hasImg2) {
+      toast.error("Please provide both Primary Image 1 and Primary Image 2");
       return;
     }
 
@@ -420,10 +428,34 @@ export default function AdminProductsPage() {
 
               {/* 2 Separate Uploads for Primary Image 1 & 2 */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t pt-3">
-                <div className="space-y-1">
+                <div className="space-y-2">
                   <label className="text-xs font-semibold">
-                    Primary Image 1 {!editing && "*"} (Card Front)
+                    Primary Image 1 * (Card Front)
                   </label>
+                  {(primaryImage1File || existingPrimary1) && (
+                    <div className="relative w-24 h-28 rounded border overflow-hidden bg-gray-50">
+                      <img
+                        src={
+                          primaryImage1File
+                            ? URL.createObjectURL(primaryImage1File)
+                            : getImageUrl(existingPrimary1)
+                        }
+                        alt="Primary 1 preview"
+                        className="w-full h-full object-cover"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPrimaryImage1File(null);
+                          setExistingPrimary1("");
+                        }}
+                        title="Remove image"
+                        className="absolute top-1 right-1 bg-red-600 text-white rounded-full p-0.5 shadow hover:bg-red-700 cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  )}
                   <input
                     type="file"
                     accept="image/*"
@@ -433,10 +465,35 @@ export default function AdminProductsPage() {
                     className="block w-full text-xs"
                   />
                 </div>
-                <div className="space-y-1">
+
+                <div className="space-y-2">
                   <label className="text-xs font-semibold">
-                    Primary Image 2 {!editing && "*"} (Card Hover)
+                    Primary Image 2 * (Card Hover)
                   </label>
+                  {(primaryImage2File || existingPrimary2) && (
+                    <div className="relative w-24 h-28 rounded border overflow-hidden bg-gray-50">
+                      <img
+                        src={
+                          primaryImage2File
+                            ? URL.createObjectURL(primaryImage2File)
+                            : getImageUrl(existingPrimary2)
+                        }
+                        alt="Primary 2 preview"
+                        className="w-full h-full object-cover"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPrimaryImage2File(null);
+                          setExistingPrimary2("");
+                        }}
+                        title="Remove image"
+                        className="absolute top-1 right-1 bg-red-600 text-white rounded-full p-0.5 shadow hover:bg-red-700 cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  )}
                   <input
                     type="file"
                     accept="image/*"
@@ -449,17 +506,76 @@ export default function AdminProductsPage() {
               </div>
 
               {/* Multiple Select Gallery Upload */}
-              <div className="space-y-1">
+              <div className="space-y-2">
                 <label className="text-xs font-semibold">
                   Additional Gallery Images (Multiple Select)
                 </label>
+
+                {(existingGallery.length > 0 || galleryFiles.length > 0) && (
+                  <div className="flex flex-wrap gap-2.5">
+                    {existingGallery.map((imgPath, idx) => (
+                      <div
+                        key={`existing-${idx}`}
+                        className="relative w-20 h-24 rounded border overflow-hidden bg-gray-50"
+                      >
+                        <img
+                          src={getImageUrl(imgPath)}
+                          alt={`Gallery ${idx + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setExistingGallery((prev) =>
+                              prev.filter((_, i) => i !== idx),
+                            )
+                          }
+                          title="Delete previous image"
+                          className="absolute top-1 right-1 bg-red-600 text-white rounded-full p-0.5 shadow hover:bg-red-700 cursor-pointer"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </div>
+                    ))}
+
+                    {galleryFiles.map((file, idx) => (
+                      <div
+                        key={`new-${idx}`}
+                        className="relative w-20 h-24 rounded border border-blue-400 overflow-hidden bg-gray-50"
+                      >
+                        <img
+                          src={URL.createObjectURL(file)}
+                          alt={`New gallery ${idx + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setGalleryFiles((prev) =>
+                              prev.filter((_, i) => i !== idx),
+                            )
+                          }
+                          title="Remove selected image"
+                          className="absolute top-1 right-1 bg-red-600 text-white rounded-full p-0.5 shadow hover:bg-red-700 cursor-pointer"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
                 <input
                   type="file"
                   accept="image/*"
                   multiple
-                  onChange={(e) =>
-                    setGalleryFiles(Array.from(e.target.files || []))
-                  }
+                  onChange={(e) => {
+                    const picked = Array.from(e.target.files || []);
+                    if (picked.length > 0) {
+                      setGalleryFiles((prev) => [...prev, ...picked]);
+                    }
+                    e.target.value = "";
+                  }}
                   className="block w-full text-xs"
                 />
               </div>
