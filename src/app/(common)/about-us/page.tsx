@@ -4,8 +4,8 @@ import { Sparkles, ShieldCheck, HeartHandshake, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export const metadata = {
-  title: "About Us — Zanass Clothing",
-  description: "Learn more about Zanass Clothing, our story, mission, and dedication to women's ethnic fashion.",
+  title: "About Us",
+  description: "Learn more about Tahzee — The Art of Elegance, our story, mission, and dedication to women's ethnic fashion.",
 };
 
 export default function AboutPage() {
@@ -32,7 +32,7 @@ export default function AboutPage() {
               <div className="relative aspect-[4/5] w-full border border-border shadow-md overflow-hidden bg-background-surface">
                 <Image
                   src="/about/about-store.jpg"
-                  alt="Zanass Online Store & Delivery"
+                  alt="Tahzee Online Store & Delivery"
                   fill
                   priority
                   className="object-cover"
@@ -53,11 +53,11 @@ export default function AboutPage() {
               </div>
 
               <p className="text-sm md:text-base text-content-body leading-relaxed">
-                Welcome to <strong className="text-content">Zanass</strong>, your premier destination for high-quality and stylish women&apos;s ethnic wear. We believe that fashion is more than just clothing; it is a reflection of identity, culture, and confidence. At <strong className="text-content">zanass.com</strong>, our mission is to bring you the perfect blend of tradition and modern trends through our curated collections.
+                Welcome to <strong className="text-content">Tahzee</strong>, your premier destination for high-quality and stylish women&apos;s ethnic wear. We believe that fashion is more than just clothing; it is a reflection of identity, culture, and confidence. At <strong className="text-content">Tahzee</strong>, our mission is to bring you the perfect blend of tradition and modern trends through our curated collections.
               </p>
 
               <p className="text-sm md:text-base text-content-body leading-relaxed">
-                Zanass was founded with a simple yet passionate goal: to make premium fashion accessible to every woman. We understand the importance of finding the right outfit that feels as good as it looks. Whether it&apos;s for a festive celebration, a formal event, or daily elegance, we are dedicated to providing outfits that help you stand out.
+                Tahzee was founded with a simple yet passionate goal: to make premium fashion accessible to every woman. We understand the importance of finding the right outfit that feels as good as it looks. Whether it&apos;s for a festive celebration, a formal event, or daily elegance, we are dedicated to providing outfits that help you stand out.
               </p>
 
               <div className="pt-4 flex flex-wrap gap-4">

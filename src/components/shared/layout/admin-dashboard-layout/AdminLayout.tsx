@@ -1,37 +1,59 @@
 "use client";
 
-import AdminLayout from "@/components/shared/layout/Layout";
-
 import Link from "next/link";
 import { ReactNode } from "react";
-import { LuLayoutDashboard } from "react-icons/lu";
-import { getItem, MenuItem } from "../Layout";
+import {
+  LuLayoutDashboard,
+  LuShoppingBag,
+  LuShoppingCart,
+  LuFolderTree,
+  LuUsers,
+  LuImage,
+  LuMessageSquare,
+  LuSettings,
+} from "react-icons/lu";
+import AdminLayout, { getItem, MenuItem } from "../Layout";
 
 const navItems: MenuItem[] = [
   getItem(
-    <Link href="/dashboard">Dashboard</Link>,
+    <Link href="/dashboard" className="text-sm font-medium">Dashboard</Link>,
     "/dashboard",
-    <LuLayoutDashboard />
+    <LuLayoutDashboard className="text-lg" />
   ),
   getItem(
-    <Link href="/dashboard/roofing">Roofing</Link>,
-    "/dashboard/roofing",
-    <LuLayoutDashboard />
+    <Link href="/dashboard/products" className="text-sm font-medium">Products</Link>,
+    "/dashboard/products",
+    <LuShoppingBag className="text-lg" />
   ),
   getItem(
-    <Link href="/dashboard/blogs">Blogs</Link>,
-    "/dashboard/blogs",
-    <LuLayoutDashboard />
+    <Link href="/dashboard/orders" className="text-sm font-medium">Orders</Link>,
+    "/dashboard/orders",
+    <LuShoppingCart className="text-lg" />
   ),
   getItem(
-    <Link href="/dashboard/about">About</Link>,
-    "/dashboard/about",
-    <LuLayoutDashboard />
+    <Link href="/dashboard/categories" className="text-sm font-medium">Categories</Link>,
+    "/dashboard/categories",
+    <LuFolderTree className="text-lg" />
   ),
   getItem(
-    <Link href="/dashboard/reviews">Reviews</Link>,
+    <Link href="/dashboard/customers" className="text-sm font-medium">Customers</Link>,
+    "/dashboard/customers",
+    <LuUsers className="text-lg" />
+  ),
+  getItem(
+    <Link href="/dashboard/banners" className="text-sm font-medium">Banners & Promo</Link>,
+    "/dashboard/banners",
+    <LuImage className="text-lg" />
+  ),
+  getItem(
+    <Link href="/dashboard/reviews" className="text-sm font-medium">Reviews</Link>,
     "/dashboard/reviews",
-    <LuLayoutDashboard />
+    <LuMessageSquare className="text-lg" />
+  ),
+  getItem(
+    <Link href="/dashboard/settings" className="text-sm font-medium">Settings</Link>,
+    "/dashboard/settings",
+    <LuSettings className="text-lg" />
   ),
 ];
 

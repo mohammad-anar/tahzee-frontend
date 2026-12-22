@@ -160,3 +160,91 @@ input[type="number"] {
 [data-state="closed"].sheet-overlay {
   animation: sheetFadeOut 0.4s ease forwards;
 }
+
+/* ── Fahzee Admin Menu Custom Styling ────────────────── */
+.fahzee-admin-menu.ant-menu {
+  background: transparent !important;
+}
+
+.fahzee-admin-menu .ant-menu-item {
+  margin: 4px 8px !important;
+  width: calc(100% - 16px) !important;
+  border-radius: 2px !important;
+  color: #4A4A4A !important;
+  font-weight: 500 !important;
+  transition: all 0.2s ease !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+.fahzee-admin-menu .ant-menu-item:hover {
+  background-color: #e4ddd1 !important;
+  color: #7F3834 !important;
+}
+
+.fahzee-admin-menu .ant-menu-item-selected {
+  background-color: #7F3834 !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  box-shadow: 0 2px 6px rgba(127, 56, 52, 0.25);
+}
+
+.fahzee-admin-menu .ant-menu-item-selected a,
+.fahzee-admin-menu .ant-menu-item-selected .ant-menu-title-content,
+.fahzee-admin-menu .ant-menu-item-selected .ant-menu-item-icon {
+  color: #ffffff !important;
+}
+
+.fahzee-admin-menu .ant-menu-item-selected svg {
+  color: #ffffff !important;
+}
+
+/* ── Fahzee Sharp Aesthetic Overrides ─── */
+.ant-avatar {
+  border-radius: 2px !important;
+}
+.ant-tag {
+  border-radius: 2px !important;
+}
+.ant-btn {
+  border-radius: 2px !important;
+}
+.ant-input,
+.ant-input-affix-wrapper,
+.ant-select-selector,
+.ant-input-number {
+  border-radius: 2px !important;
+}
+.ant-card {
+  border-radius: 2px !important;
+}
+.ant-modal-content {
+  border-radius: 2px !important;
+}
+.ant-drawer-content {
+  border-radius: 0 !important;
+}
+.ant-badge-count {
+  border-radius: 2px !important;
+}
+
+/* ── Order Receipt Print Specifics ─── */
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+  .no-print,
+  .ant-modal-mask,
+  .ant-modal-close,
+  .ant-modal-footer {
+    display: none !important;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-swiper .swiper-wrapper,
+  .hero-swiper .swiper-slide {
+    height: 100%;
+  }
+}
+

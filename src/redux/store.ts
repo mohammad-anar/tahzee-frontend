@@ -1,25 +1,46 @@
 import { configureStore } from "@reduxjs/toolkit";
-import storage from "redux-persist/lib/storage"; // Correct import for local storage
-import { persistStore, persistReducer } from "redux-persist"; // Ensure correct import
-import { baseApi } from "./api/baseApi"; // Ensure correct import
+import storage from "redux-persist/lib/storage";
+import { persistStore, persistReducer } from "redux-persist";
+import { baseApi } from "./api/baseApi";
 import authReducer from "./features/auth";
+import cartReducer from "./features/cart";
+import wishlistReducer from "./features/wishlist";
 
-const persistConfig = {
+const authPersistConfig = {
   key: "auth",
   storage,
-  whitelist: ["user", "accessToken", "refreshToken", "isLoading"], // Ensure these are included
+  whitelist: ["user", "accessToken", "refreshToken", "isLoading"],
 };
 
-const persistedReducer = persistReducer(persistConfig, authReducer);
+const cartPersistConfig = {
+  key: "tahzee_cart",
+  storage,
+  whitelist: ["items"],
+};
+
+const wishlistPersistConfig = {
+  key: "tahzee_wishlist",
+  storage,
+  whitelist: ["items"],
+};
+
+const persistedAuthReducer = persistReducer(authPersistConfig, authReducer);
+const persistedCartReducer = persistReducer(cartPersistConfig, cartReducer);
+const persistedWishlistReducer = persistReducer(
+  wishlistPersistConfig,
+  wishlistReducer,
+);
 
 export const store = configureStore({
   reducer: {
-    auth: persistedReducer,
+    auth: persistedAuthReducer,
+    cart: persistedCartReducer,
+    wishlist: persistedWishlistReducer,
     [baseApi.reducerPath]: baseApi.reducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({ serializableCheck: false }).concat(
-      baseApi.middleware
+      baseApi.middleware,
     ),
 });
 

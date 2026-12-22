@@ -1,122 +1,78 @@
 "use client";
 
-import * as React from "react";
-import Autoplay from "embla-carousel-autoplay";
 import { Star } from "lucide-react";
-import { motion } from "framer-motion";
-import { Carousel, CarouselContent, CarouselItem } from "@/components/ui/carousel";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { cn } from "@/lib/utils";
+import { useGetHomeReviewsQuery } from "@/redux/service/ecommerceApi";
 
-type Testimonial = {
-  id: number;
-  name: string;
-  avatar: string;
-  initials: string;
+interface HomeReview {
+  id: string;
   rating: number;
-  review: string;
-  location: string;
-};
-
-const testimonials: Testimonial[] = [
-  { id: 1, name: "Fatima Begum", avatar: "", initials: "FB", rating: 5, review: "Amazing quality! The fabric is so soft and the embroidery is absolutely beautiful. Received so many compliments. Will definitely order again from Zanass!", location: "Dhaka" },
-  { id: 2, name: "Nasrin Akter", avatar: "", initials: "NA", rating: 5, review: "Fast delivery and the product matched exactly what was shown in the picture. Very happy with my purchase. Highly recommend!", location: "Chittagong" },
-  { id: 3, name: "Sumaiya Khan", avatar: "", initials: "SK", rating: 4, review: "Great value for money. The sizes are accurate and the stitching is perfect. The colours are vibrant and do not fade after washing.", location: "Sylhet" },
-  { id: 4, name: "Roksana Islam", avatar: "", initials: "RI", rating: 5, review: "Ordered the three-piece set for Eid and I absolutely loved it! Perfect fit, gorgeous design. Everyone kept asking where I bought it from.", location: "Rajshahi" },
-  { id: 5, name: "Nusrat Jahan", avatar: "", initials: "NJ", rating: 5, review: "Excellent customer service and beautiful clothing. The packaging was lovely and the fabric quality exceeded my expectations. 5 stars!", location: "Khulna" },
-  { id: 6, name: "Mehnaz Parveen", avatar: "", initials: "MP", rating: 5, review: "I have been shopping from Zanass for two years and they never disappoint. Best ethnic wear brand in Bangladesh hands down!", location: "Comilla" },
-];
-
-function StarRating({ rating }: { rating: number }) {
-  return (
-    <div className="flex gap-0.5">
-      {Array.from({ length: 5 }).map((_, i) => (
-        <Star
-          key={i}
-          className={cn(
-            "w-4 h-4",
-            i < rating ? "fill-warning text-warning" : "fill-border text-border"
-          )}
-        />
-      ))}
-    </div>
-  );
+  comment: string;
+  createdAt: string;
+  user?: { firstName?: string | null; lastName?: string | null };
+  product?: { title?: string; slug?: string };
 }
 
 export default function Testimonials() {
-  const plugin = React.useRef(Autoplay({ delay: 4000, stopOnInteraction: true }));
+  const { data: reviewsRes } = useGetHomeReviewsQuery();
+  const reviews: HomeReview[] = reviewsRes?.data || [];
+
+  if (reviews.length === 0) {
+    return null;
+  }
 
   return (
-    <section className="bg-background py-16 overflow-hidden">
+    <section className="py-14 bg-background-surface">
       <div className="container">
-        {/* Header with Motion */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.6, ease: "easeOut" }}
-          className="text-center mb-12"
-        >
-          <span className="text-xs uppercase font-bold tracking-widest text-primary block mb-2">
-            Real Feedback
-          </span>
-          <h2 className="text-3xl md:text-4xl font-bold text-content mb-2 font-serif">
-            Happy Customers
+        <div className="text-center max-w-xl mx-auto mb-10 space-y-2">
+          <h2 className="text-2xl sm:text-3xl font-bold text-content uppercase">
+            Customer Reviews
           </h2>
-          <p className="text-content-body text-sm md:text-base">
-            Over <span className="font-semibold text-primary">1,200+</span> satisfied customers across Bangladesh
+          <p className="text-sm text-content-muted">
+            What our verified shoppers say about our quality and service.
           </p>
-          <div className="flex items-center justify-center gap-1 mt-3">
-            <StarRating rating={5} />
-            <span className="text-sm text-content-body ml-2">4.9 / 5 average rating</span>
-          </div>
-        </motion.div>
+        </div>
 
-        {/* Carousel with subtle fade in */}
-        <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.6, delay: 0.15 }}
-        >
-          <Carousel
-            plugins={[plugin.current]}
-            opts={{ loop: true, align: "start" }}
-            className="w-full"
-          >
-            <CarouselContent className="-ml-4">
-              {testimonials.map((t) => (
-                <CarouselItem key={t.id} className="pl-4 md:basis-1/2 lg:basis-1/3">
-                  <div className="h-full p-8 bg-background-surface border border-border flex flex-col justify-between space-y-4 hover:border-primary/40 transition-colors">
-                    <div className="space-y-3">
-                      <StarRating rating={t.rating} />
-                      <p className="text-sm text-content-body leading-relaxed italic">
-                        &ldquo;{t.review}&rdquo;
-                      </p>
-                    </div>
-
-                    <div className="flex items-center gap-3 pt-4 border-t border-border">
-                      <Avatar className="w-10 h-10 border border-border">
-                        <AvatarImage src={t.avatar} />
-                        <AvatarFallback className="bg-primary/10 text-primary font-bold text-xs">
-                          {t.initials}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div>
-                        <p className="text-xs font-bold uppercase tracking-wider text-content">
-                          {t.name}
-                        </p>
-                        <p className="text-[11px] text-content-muted">
-                          Verified Buyer, {t.location}
-                        </p>
-                      </div>
-                    </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {reviews.map((review) => {
+            const name =
+              [review.user?.firstName, review.user?.lastName]
+                .filter(Boolean)
+                .join(" ") || "Verified Customer";
+            return (
+              <div
+                key={review.id}
+                className="bg-background border border-border rounded-xl p-6 shadow-xs flex flex-col justify-between gap-4"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center gap-1 text-amber-500">
+                    {Array.from({ length: 5 }).map((_, idx) => (
+                      <Star
+                        key={idx}
+                        className={`w-4 h-4 ${
+                          idx < review.rating
+                            ? "fill-amber-500 text-amber-500"
+                            : "text-gray-300"
+                        }`}
+                      />
+                    ))}
                   </div>
-                </CarouselItem>
-              ))}
-            </CarouselContent>
-          </Carousel>
-        </motion.div>
+                  <p className="text-sm text-content leading-relaxed">
+                    &ldquo;{review.comment}&rdquo;
+                  </p>
+                </div>
+
+                <div className="border-t border-border pt-3 flex items-center justify-between text-xs text-content-muted">
+                  <span className="font-semibold text-content">{name}</span>
+                  {review.product?.title && (
+                    <span className="truncate max-w-[160px]">
+                      {review.product.title}
+                    </span>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

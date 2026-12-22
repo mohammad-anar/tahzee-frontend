@@ -28,8 +28,8 @@ export default function ContactPage() {
       {/* Top Google Map iframe (Image 2 top) */}
       <div className="w-full h-[360px] md:h-[420px] bg-background-surface border-b border-border relative overflow-hidden">
         <iframe
-          title="Zanass Store Location Map"
-          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d118103.46824949576!2d91.73153549726562!3d22.338400000000004!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x30acd899478f654b%3A0xb355153c3933c162!2sChittagong%2C%20Bangladesh!5e0!3m2!1sen!2sbd!4v1716382000000!5m2!1sen!2sbd"
+          title="Tahzee Store Location Map"
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d116834.00977793444!2d90.34928574443105!3d23.78077772473484!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3755b8b087026b81%3A0x8fa563bbdd5904c2!2sDhaka%2C%20Bangladesh!5e0!3m2!1sen!2sbd!4v1716382000000!5m2!1sen!2sbd"
           width="100%"
           height="100%"
           style={{ border: 0 }}
@@ -50,7 +50,7 @@ export default function ContactPage() {
                 Elevating Elegance, Empowering You.
               </h1>
               <p className="text-sm md:text-base text-content-body leading-relaxed mt-4">
-                Welcome to <strong className="text-content">Zanass</strong>, your premier destination for high-quality and stylish women&apos;s ethnic wear. We believe that fashion is more than just clothing; it is a reflection of identity, culture, and confidence. At <strong className="text-content">zanass.com</strong>, our mission is to bring you the perfect blend of tradition and modern trends through our curated collections.
+                Welcome to <strong className="text-content">Tahzee</strong>, your premier destination for high-quality and stylish women&apos;s ethnic wear. We believe that fashion is more than just clothing; it is a reflection of identity, culture, and confidence. At <strong className="text-content">Tahzee</strong>, our mission is to bring you the perfect blend of tradition and modern trends through our curated collections.
               </p>
             </div>
 
@@ -92,7 +92,7 @@ export default function ContactPage() {
 
               {/* Email */}
               <a
-                href="mailto:support@zanass.com"
+                href="mailto:support@tahzee.com"
                 className="flex items-center gap-3 p-4 border border-border bg-background-surface hover:border-primary transition-colors group"
               >
                 <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0">
@@ -101,7 +101,7 @@ export default function ContactPage() {
                 <div>
                   <span className="text-xs text-content-body block">Email Support</span>
                   <span className="text-sm font-bold text-content group-hover:text-primary transition-colors">
-                    support@zanass.com
+                    support@tahzee.com
                   </span>
                 </div>
               </a>
@@ -114,7 +114,7 @@ export default function ContactPage() {
                 <div>
                   <span className="text-xs text-content-body block">Store Address</span>
                   <span className="text-sm font-bold text-content">
-                    Chittagong & Dhaka, BD
+                    Dhaka, Bangladesh
                   </span>
                 </div>
               </div>

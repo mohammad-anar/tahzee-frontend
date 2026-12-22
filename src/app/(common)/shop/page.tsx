@@ -1,10 +1,19 @@
+import { Suspense } from "react";
 import ShopContent from "@/components/pages/shop/ShopContent";
 
 export const metadata = {
-  title: "Shop All Collections — Zanass Clothing",
-  description: "Browse women's luxury three piece, two piece, and festive clothing collections.",
+  title: "Shop All Collections",
+  description:
+    "Browse Tahzee's luxury three-piece, two-piece, one-piece, and festive women's clothing collections.",
+  alternates: {
+    canonical: "/shop",
+  },
 };
 
 export default function ShopPage() {
-  return <ShopContent initialCategory="all" pageTitle="Shop" />;
+  return (
+    <Suspense fallback={<div className="container py-10">Loading shop...</div>}>
+      <ShopContent initialCategory="" pageTitle="Shop" />
+    </Suspense>
+  );
 }

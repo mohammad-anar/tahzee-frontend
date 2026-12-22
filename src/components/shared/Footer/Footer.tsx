@@ -38,14 +38,14 @@ const Footer = () => {
               <Link href="/" className="inline-block py-1">
                 <Image
                   src="/logo/logo.png"
-                  alt="Zanass Logo"
+                  alt="Tahzee Logo"
                   width={150}
                   height={45}
                   className="h-10 w-auto object-contain brightness-0 invert"
                 />
               </Link>
               <p className="text-primary-fg/80 text-sm leading-relaxed">
-                Zanass Clothing — Bangladesh&apos;s leading online destination for premium women&apos;s ethnic wear, three-piece sets, and elegant designer clothing.
+                Tahzee — The Art of Elegance. Bangladesh&apos;s leading online destination for premium women&apos;s ethnic wear, three-piece sets, and elegant designer clothing.
               </p>
               <div className="flex flex-col gap-3 mt-2 text-sm text-primary-fg/90">
                 <div className="flex items-start gap-3">
@@ -64,7 +64,7 @@ const Footer = () => {
                   <div className="bg-background text-primary p-2 rounded-full shrink-0">
                     <MailOutlined size={14} />
                   </div>
-                  <span className="mt-1">support@zanass.com</span>
+                  <span className="mt-1">support@tahzee.com</span>
                 </div>
               </div>
             </div>
@@ -162,7 +162,7 @@ const Footer = () => {
       {/* Bottom Bar */}
       <div className="bg-secondary text-secondary-fg py-4 text-xs">
         <div className="container flex flex-col md:flex-row items-center justify-between gap-3 text-secondary-fg/80">
-          <p>© {new Date().getFullYear()} Zanass Clothing. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Tahzee. All rights reserved.</p>
           <div className="flex items-center gap-6">
             <Link href="/terms" className="hover:text-secondary-fg hover:underline">
               Terms of Service

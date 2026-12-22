@@ -1,167 +1,153 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import Link from "next/link";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { sampleProducts } from "@/data/products";
-import ShopSidebar, { FilterState } from "./ShopSidebar";
-import ShopProductGrid from "./ShopProductGrid";
-
-interface ShopContentProps {
-  initialCategory?: string;
-  pageTitle?: string;
-}
+import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import ShopSidebar from "./ShopSidebar";
+import ProductCard, { ApiProduct } from "@/components/shared/ProductCard";
+import { useGetProductsQuery } from "@/redux/service/ecommerceApi";
+import { Button } from "@/components/ui/button";
 
 export default function ShopContent({
-  initialCategory = "all",
+  initialCategory: propCategory = "",
   pageTitle = "Shop",
-}: ShopContentProps) {
-  const [filters, setFilters] = useState<FilterState>({
-    category: initialCategory,
-    minPrice: 1200,
-    maxPrice: 3000,
-    selectedSizes: [],
-    onSale: false,
-    inStock: false,
+}: {
+  initialCategory?: string;
+  pageTitle?: string;
+} = {}) {
+  const normalizeCat = (val: string | null) =>
+    !val || val === "all" ? "" : val;
+
+  const searchParams = useSearchParams();
+  const initialCategory =
+    normalizeCat(searchParams.get("category")) || normalizeCat(propCategory);
+  const initialSubCategory = searchParams.get("subCategory") || "";
+
+  const [category, setCategory] = useState(initialCategory);
+  const [subCategory, setSubCategory] = useState(initialSubCategory);
+  const [sort, setSort] = useState("newest");
+  const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    setCategory(
+      normalizeCat(searchParams.get("category")) || normalizeCat(propCategory),
+    );
+    setSubCategory(searchParams.get("subCategory") || "");
+    setPage(1);
+  }, [searchParams, propCategory]);
+
+  const { data: productsRes, isLoading } = useGetProductsQuery({
+    category: category || undefined,
+    subCategory: subCategory || undefined,
+    sort,
+    page,
+    limit: 10,
   });
 
-  const [sortBy, setSortBy] = useState<string>("default");
-  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
-
-  // Filtered Products
-  const filteredProducts = useMemo(() => {
-    return sampleProducts.filter((product) => {
-      // 1. Category Filter
-      if (filters.category !== "all") {
-        const matchesCategory = product.categories.some(
-          (c) => c.toLowerCase() === filters.category.toLowerCase()
-        );
-        if (!matchesCategory) return false;
-      }
-
-      // 2. Price Filter
-      if (product.price < filters.minPrice || product.price > filters.maxPrice) {
-        return false;
-      }
-
-      // 3. Size Filter
-      if (filters.selectedSizes.length > 0) {
-        const hasMatchingSize = product.sizes.some((size) =>
-          filters.selectedSizes.includes(size)
-        );
-        if (!hasMatchingSize) return false;
-      }
-
-      // 4. On Sale Filter
-      if (filters.onSale && !product.onSale) {
-        return false;
-      }
-
-      // 5. In Stock Filter
-      if (filters.inStock && !product.inStock) {
-        return false;
-      }
-
-      return true;
-    });
-  }, [filters]);
-
-  // Sorted Products
-  const sortedProducts = useMemo(() => {
-    const list = [...filteredProducts];
-    switch (sortBy) {
-      case "price-low-high":
-        return list.sort((a, b) => a.price - b.price);
-      case "price-high-low":
-        return list.sort((a, b) => b.price - a.price);
-      case "rating":
-        return list.sort((a, b) => (b.rating || 0) - (a.rating || 0));
-      case "latest":
-        return list.reverse();
-      default:
-        return list;
-    }
-  }, [filteredProducts, sortBy]);
-
-  const handleResetFilters = () => {
-    setFilters({
-      category: "all",
-      minPrice: 1200,
-      maxPrice: 3000,
-      selectedSizes: [],
-      onSale: false,
-      inStock: false,
-    });
-  };
+  const products: ApiProduct[] = productsRes?.data || [];
+  const total: number = productsRes?.pagination?.total || 0;
+  const totalPage: number = productsRes?.pagination?.totalPage || 1;
 
   return (
-    <div className="w-full bg-background pb-20">
-      {/* Page Title & Breadcrumb Header */}
-      <section className="bg-background-dark text-background py-10 md:py-14 text-center">
-        <div className="container">
-          <h1 className="text-3xl md:text-4xl font-bold tracking-wide uppercase font-serif mb-2">
-            {pageTitle}
-          </h1>
-          <div className="flex items-center justify-center gap-2 text-xs text-background/70 uppercase tracking-widest">
-            <Link href="/" className="hover:text-background transition-colors">
-              Home
-            </Link>
-            <span>/</span>
-            <span className="text-background">{pageTitle}</span>
-          </div>
-        </div>
-      </section>
+    <div className="container py-10">
+      <div className="flex flex-col lg:flex-row gap-8">
+        {/* Left Sidebar: Category, SubCategory, Top 3 Selling */}
+        <ShopSidebar
+          selectedCategory={category}
+          selectedSubCategory={subCategory}
+          onSelectCategory={(slug) => {
+            setCategory(slug);
+            setPage(1);
+          }}
+          onSelectSubCategory={(slug) => {
+            setSubCategory(slug);
+            setPage(1);
+          }}
+        />
 
-      {/* Main Content Layout: Sidebar on Left, Product Grid in Center/Right */}
-      <div className="container py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* Desktop Sidebar (Image 1 sidebar) */}
-          <div className="hidden lg:block lg:col-span-3 sticky top-24">
-            <ShopSidebar
-              products={sampleProducts}
-              filters={filters}
-              onFilterChange={setFilters}
-              onResetFilters={handleResetFilters}
-            />
+        {/* Right Product Area */}
+        <div className="flex-1">
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-6 pb-3 border-b border-border">
+            <div>
+              <h1 className="text-xl font-bold text-content uppercase">{pageTitle}</h1>
+              <p className="text-xs text-content-muted">
+                Showing {products.length} of {total} products
+              </p>
+            </div>
+
+            <select
+              value={sort}
+              onChange={(e) => {
+                setSort(e.target.value);
+                setPage(1);
+              }}
+              className="text-sm border border-border rounded-md px-3 py-1.5 bg-background text-content"
+            >
+              <option value="newest">Newest First</option>
+              <option value="top_selling">Top Selling</option>
+              <option value="price_asc">Price: Low to High</option>
+              <option value="price_desc">Price: High to Low</option>
+            </select>
           </div>
 
-          {/* Product Grid Area */}
-          <div className="lg:col-span-9 w-full">
-            <ShopProductGrid
-              products={sortedProducts}
-              totalProductsCount={sampleProducts.length}
-              filters={filters}
-              sortBy={sortBy}
-              onSortChange={setSortBy}
-              onFilterChange={setFilters}
-              onResetFilters={handleResetFilters}
-              onOpenMobileFilters={() => setMobileDrawerOpen(true)}
-            />
-          </div>
+          {isLoading ? (
+            <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
+              {Array.from({ length: 8 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="aspect-[3/4] rounded-lg bg-background-surface animate-pulse"
+                />
+              ))}
+            </div>
+          ) : products.length === 0 ? (
+            <div className="text-center py-16 border border-border rounded-lg bg-background-surface">
+              <p className="text-content-muted">
+                No products found matching your filter.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
+              {products.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          )}
+
+          {/* Hide pagination bar when total products <= 10 */}
+          {total > 10 && totalPage > 1 && (
+            <div className="mt-8 flex items-center justify-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={page <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+              >
+                Previous
+              </Button>
+              {Array.from({ length: totalPage }).map((_, idx) => {
+                const p = idx + 1;
+                return (
+                  <Button
+                    key={p}
+                    size="sm"
+                    variant={page === p ? "default" : "outline"}
+                    onClick={() => setPage(p)}
+                  >
+                    {p}
+                  </Button>
+                );
+              })}
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={page >= totalPage}
+                onClick={() => setPage((p) => Math.min(totalPage, p + 1))}
+              >
+                Next
+              </Button>
+            </div>
+          )}
         </div>
       </div>
-
-      {/* Mobile Sidebar Sheet */}
-      <Sheet open={mobileDrawerOpen} onOpenChange={setMobileDrawerOpen}>
-        <SheetContent side="left" className="w-[300px] sm:w-[350px] overflow-y-auto p-6 bg-background">
-          <SheetHeader className="text-left pb-4 border-b border-border mb-6">
-            <SheetTitle className="text-base font-bold uppercase tracking-wider text-content font-serif">
-              Filters
-            </SheetTitle>
-          </SheetHeader>
-          <ShopSidebar
-            products={sampleProducts}
-            filters={filters}
-            onFilterChange={(newFilters) => {
-              setFilters(newFilters);
-            }}
-            onResetFilters={() => {
-              handleResetFilters();
-              setMobileDrawerOpen(false);
-            }}
-          />
-        </SheetContent>
-      </Sheet>
     </div>
   );
 }

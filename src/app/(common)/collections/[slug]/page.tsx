@@ -7,8 +7,8 @@ interface PageProps {
 }
 
 const slugCategoryMap: Record<string, { category: string; title: string }> = {
+  "women": { category: "Women", title: "Women's Collection" },
   "three-piece": { category: "Three Piece", title: "Three Piece Collection" },
-  "two-piece": { category: "Two Piece", title: "Two Piece Collection" },
   "new-arrivals": { category: "New Arrivals", title: "New Arrivals" },
   "best-collections": { category: "Best Collections", title: "Best Collections" },
 };
@@ -20,8 +20,8 @@ export async function generateMetadata({ params }: PageProps) {
   };
 
   return {
-    title: `${match.title} — Zanass Clothing`,
-    description: `Shop our exclusive ${match.title} at Zanass.`,
+    title: match.title,
+    description: `Shop our exclusive ${match.title} at Tahzee.`,
   };
 }
 

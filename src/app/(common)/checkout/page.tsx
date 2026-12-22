@@ -1,282 +1,409 @@
 "use client";
 
-import { useState } from "react";
-import Image from "next/image";
-import Link from "next/link";
-import { X } from "lucide-react";
-import { Input } from "@/components/ui/input";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useDispatch, useSelector } from "react-redux";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Input } from "@/components/ui/input";
 import { useCart } from "@/context/CartContext";
+import {
+  useCreateOrderMutation,
+  useGetMyAddressesQuery,
+} from "@/redux/service/ecommerceApi";
+import { setUser } from "@/redux/features/auth";
+import { RootState } from "@/redux/store";
+
+interface SavedAddress {
+  id: string;
+  label?: string;
+  fullName: string;
+  phone: string;
+  address: string;
+  deliveryZone: "INSIDE_DHAKA" | "OUTSIDE_DHAKA";
+}
 
 export default function CheckoutPage() {
+  const router = useRouter();
+  const dispatch = useDispatch();
+  const user = useSelector((state: RootState) => state.auth?.user) as Record<
+    string,
+    string
+  > | null;
+  const accessToken = useSelector((state: RootState) => state.auth?.accessToken);
+
   const {
     items,
-    removeFromCart,
     subtotal,
+    shippingCost,
+    insideDhakaCharge,
+    outsideDhakaCharge,
     shippingMethod,
     setShippingMethod,
-    shippingCost,
     total,
+    clearCart,
   } = useCart();
 
-  const [paymentMethod, setPaymentMethod] = useState<"cod" | "bkash" | "nagad">("cod");
-  const [couponCode, setCouponCode] = useState<string>("");
+  const { data: addressesRes } = useGetMyAddressesQuery(undefined, {
+    skip: !accessToken,
+  });
+  const savedAddresses: SavedAddress[] = addressesRes?.data || [];
 
-  const handlePlaceOrder = (e: React.FormEvent) => {
-    e.preventDefault();
-    alert(`Order placed successfully! Total: ৳ ${total.toLocaleString("en-US", { minimumFractionDigits: 1 })}`);
+  const [createOrder, { isLoading }] = useCreateOrderMutation();
+
+  const [customerName, setCustomerName] = useState("");
+  const [customerPhone, setCustomerPhone] = useState("");
+  const [customerEmail, setCustomerEmail] = useState("");
+  const [shippingAddress, setShippingAddress] = useState("");
+  const [note, setNote] = useState("");
+
+  useEffect(() => {
+    if (user) {
+      const fullName = [user.firstName, user.lastName]
+        .filter(Boolean)
+        .join(" ");
+      if (fullName && !customerName) setCustomerName(fullName);
+      if (user.phone && !customerPhone) setCustomerPhone(user.phone);
+      if (user.email && !customerEmail) setCustomerEmail(user.email);
+    }
+  }, [user, customerName, customerPhone, customerEmail]);
+
+  const handleSelectAddress = (addr: SavedAddress) => {
+    setCustomerName(addr.fullName);
+    setCustomerPhone(addr.phone);
+    setShippingAddress(addr.address);
+    setShippingMethod(
+      addr.deliveryZone === "OUTSIDE_DHAKA" ? "outside" : "inside",
+    );
   };
 
+  const handlePlaceOrder = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (items.length === 0) {
+      toast.error("Your cart is empty");
+      return;
+    }
+    if (!customerName.trim() || !customerPhone.trim() || !shippingAddress.trim()) {
+      toast.error("Please fill in your name, phone number, and shipping address");
+      return;
+    }
+
+    try {
+      const res = await createOrder({
+        customerName: customerName.trim(),
+        customerPhone: customerPhone.trim(),
+        customerEmail: customerEmail.trim() || undefined,
+        shippingAddress: shippingAddress.trim(),
+        deliveryZone:
+          shippingMethod === "inside" ? "INSIDE_DHAKA" : "OUTSIDE_DHAKA",
+        paymentMethod: "COD",
+        note: note.trim() || undefined,
+        items: items.map((item) => ({
+          productId: item.id,
+          size: item.size || "Free",
+          quantity: item.quantity,
+        })),
+      }).unwrap();
+
+      // If guest order created a demo account, store auth tokens & redirect to /profile
+      if (res?.data?.auth) {
+        const { accessToken: token, refreshToken, user: newUser } = res.data.auth;
+        dispatch(
+          setUser({
+            user: newUser,
+            accessToken: token,
+            refreshToken,
+          }),
+        );
+        document.cookie = `roll=${newUser.role}; Path=/;`;
+      }
+
+      clearCart();
+      toast.success("Order placed successfully!");
+      router.push("/profile");
+    } catch (err: unknown) {
+      const msg =
+        (err as { data?: { message?: string } })?.data?.message ||
+        "Failed to place order";
+      toast.error(msg);
+    }
+  };
+
+  if (items.length === 0) {
+    return (
+      <div className="container py-20 text-center space-y-4">
+        <h1 className="text-2xl font-bold">Your cart is empty</h1>
+        <Button onClick={() => router.push("/shop")}>Continue Shopping</Button>
+      </div>
+    );
+  }
+
   return (
-    <div className="w-full bg-background py-12">
-      <div className="container">
-        <form onSubmit={handlePlaceOrder}>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-            {/* Left Column: Billing Details (7 cols) */}
-            <div className="lg:col-span-7 space-y-8">
-              <h2 className="text-xl font-bold uppercase tracking-wide text-content border-b border-border pb-3">
-                Billing Details
-              </h2>
+    <div className="container py-10">
+      <h1 className="text-2xl sm:text-3xl font-bold text-content mb-8 uppercase">
+        Checkout
+      </h1>
 
-              <div className="space-y-4">
-                {/* First & Last Name */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-content">
-                      First name <span className="text-danger">*</span>
-                    </label>
-                    <Input required placeholder="First name" />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-content">
-                      Last name <span className="text-danger">*</span>
-                    </label>
-                    <Input required placeholder="Last name" />
-                  </div>
-                </div>
+      <form
+        onSubmit={handlePlaceOrder}
+        className="grid grid-cols-1 lg:grid-cols-12 gap-8"
+      >
+        {/* Left: Shipping Details */}
+        <div className="lg:col-span-7 space-y-6">
+          {savedAddresses.length > 0 && (
+            <div className="border border-border rounded-lg p-4 bg-background-surface space-y-3">
+              <p className="text-sm font-semibold text-content">
+                Saved Shipping Addresses
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {savedAddresses.map((addr) => (
+                  <button
+                    key={addr.id}
+                    type="button"
+                    onClick={() => handleSelectAddress(addr)}
+                    className="text-left p-3 rounded-md border border-border bg-background hover:border-primary transition-colors cursor-pointer"
+                  >
+                    <p className="text-xs font-bold text-primary">
+                      {addr.label || "Saved Address"}
+                    </p>
+                    <p className="text-sm font-medium text-content">
+                      {addr.fullName}
+                    </p>
+                    <p className="text-xs text-content-muted">{addr.phone}</p>
+                    <p className="text-xs text-content-muted line-clamp-1">
+                      {addr.address}
+                    </p>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
-                {/* Country / Region */}
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-content">
-                    Country / Region <span className="text-danger">*</span>
-                  </label>
-                  <Input defaultValue="BD" readOnly className="bg-background-surface font-semibold" />
-                </div>
+          <div className="border border-border rounded-lg p-6 bg-background space-y-4">
+            <h2 className="text-lg font-bold text-content">
+              Billing & Shipping Information
+            </h2>
 
-                {/* Delivery Address */}
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-content">
-                    Delivery Address <span className="text-danger">*</span>
-                  </label>
-                  <Input required placeholder="House number and street name" />
-                </div>
-
-                {/* Phone */}
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-content">
-                    Phone <span className="text-danger">*</span>
-                  </label>
-                  <Input required type="tel" placeholder="017XXXXXXXX" />
-                </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold uppercase text-content-muted">
+                  Full Name *
+                </label>
+                <Input
+                  required
+                  value={customerName}
+                  onChange={(e) => setCustomerName(e.target.value)}
+                  placeholder="Enter your full name"
+                />
               </div>
 
-              {/* Shipping Section */}
-              <div className="space-y-4 pt-4">
-                <h3 className="text-lg font-bold text-content">
-                  Shipping
-                </h3>
-                <div className="border border-border p-4 bg-background">
-                  <RadioGroup
-                    value={shippingMethod}
-                    onValueChange={(val) => setShippingMethod(val as "inside" | "outside")}
-                    className="space-y-3"
-                  >
-                    <label
-                      htmlFor="shipping-inside"
-                      className="flex items-center justify-between cursor-pointer text-sm text-content"
-                    >
-                      <div className="flex items-center gap-3">
-                        <RadioGroupItem value="inside" id="shipping-inside" />
-                        <span>Insite Chittagong:</span>
-                      </div>
-                      <span className="font-bold">৳ 70.0</span>
-                    </label>
-
-                    <div className="border-t border-border pt-3">
-                      <label
-                        htmlFor="shipping-outside"
-                        className="flex items-center justify-between cursor-pointer text-sm text-content"
-                      >
-                        <div className="flex items-center gap-3">
-                          <RadioGroupItem value="outside" id="shipping-outside" />
-                          <span>Outsite Chittagong:</span>
-                        </div>
-                        <span className="font-bold">৳ 150.0</span>
-                      </label>
-                    </div>
-                  </RadioGroup>
-                </div>
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold uppercase text-content-muted">
+                  Phone Number *
+                </label>
+                <Input
+                  required
+                  value={customerPhone}
+                  onChange={(e) => setCustomerPhone(e.target.value)}
+                  placeholder="01XXXXXXXXX"
+                />
               </div>
             </div>
 
-            {/* Right Column: Your Order (5 cols) */}
-            <div className="lg:col-span-5 space-y-6">
-              <h2 className="text-xl font-bold uppercase tracking-wide text-content border-b border-border pb-3">
-                Your Order
-              </h2>
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold uppercase text-content-muted">
+                Email (Optional)
+              </label>
+              <Input
+                type="email"
+                value={customerEmail}
+                onChange={(e) => setCustomerEmail(e.target.value)}
+                placeholder="you@example.com"
+              />
+            </div>
 
-              <div className="border border-border p-6 bg-background space-y-5">
-                {/* Product Summary Header */}
-                <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-content border-b border-border pb-3">
-                  <span>Product</span>
-                  <span>Subtotal</span>
-                </div>
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold uppercase text-content-muted">
+                Full Shipping Address *
+              </label>
+              <textarea
+                required
+                rows={3}
+                value={shippingAddress}
+                onChange={(e) => setShippingAddress(e.target.value)}
+                placeholder="House, Road, Area, City..."
+                className="w-full rounded-md border border-border bg-background p-3 text-sm"
+              />
+            </div>
 
-                {/* Product Item Rows */}
-                {items.length === 0 ? (
-                  <p className="text-xs text-content-body py-4 text-center">Your order is empty.</p>
-                ) : (
-                  <div className="divide-y divide-border/60">
-                    {items.map((item) => (
-                      <div key={`${item.id}-${item.size}`} className="flex items-center justify-between py-3">
-                        <div className="flex items-center gap-3">
-                          <button
-                            type="button"
-                            onClick={() => removeFromCart(item.id, item.size)}
-                            className="text-content-muted hover:text-danger transition-colors cursor-pointer"
-                            aria-label="Remove item"
-                          >
-                            <X className="w-3.5 h-3.5" />
-                          </button>
-                          <div className="relative w-12 h-16 shrink-0 border border-border overflow-hidden bg-background-surface">
-                            <Image
-                              src={item.image}
-                              alt={item.name}
-                              fill
-                              className="object-cover"
-                              sizes="48px"
-                            />
-                          </div>
-                          <div className="text-xs">
-                            <span className="font-semibold text-content block uppercase">
-                              {item.name} - {item.size}
-                            </span>
-                            <span className="text-content-muted">× {item.quantity}</span>
-                          </div>
-                        </div>
-                        <span className="text-sm font-semibold text-content">
-                          ৳ {(item.price * item.quantity).toLocaleString("en-US", { minimumFractionDigits: 1 })}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                {/* Subtotal, Shipping, Total */}
-                <div className="space-y-3 text-sm border-t border-b border-border py-4">
-                  <div className="flex justify-between text-content">
-                    <span className="font-medium">Subtotal</span>
-                    <span className="font-semibold">
-                      ৳ {subtotal.toLocaleString("en-US", { minimumFractionDigits: 1 })}
-                    </span>
-                  </div>
-                  <div className="flex justify-between text-content">
-                    <span className="font-medium">Shipping</span>
-                    <span className="text-xs text-content-body">
-                      {shippingMethod === "inside" ? `Insite Chittagong: ৳ ${shippingCost.toFixed(1)}` : `Outsite Chittagong: ৳ ${shippingCost.toFixed(1)}`}
-                    </span>
-                  </div>
-                  <div className="flex justify-between text-base font-bold text-content pt-2 border-t border-border/50">
-                    <span>Total</span>
-                    <span className="text-primary text-lg">
-                      ৳ {total.toLocaleString("en-US", { minimumFractionDigits: 1 })}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Coupon Code */}
-                <div className="flex gap-2">
-                  <Input
-                    placeholder="Coupon Code"
-                    value={couponCode}
-                    onChange={(e) => setCouponCode(e.target.value)}
-                    className="flex-1 text-xs"
-                  />
-                  <Button
-                    type="button"
-                    className="bg-primary text-primary-fg hover:bg-primary-hover uppercase tracking-wider text-xs font-bold px-5 rounded-none"
-                  >
-                    Apply
-                  </Button>
-                </div>
-
-                {/* Payment Methods Box */}
-                <div className="bg-background-surface p-4 border border-border space-y-3">
-                  <RadioGroup
-                    value={paymentMethod}
-                    onValueChange={(val) => setPaymentMethod(val as "cod" | "bkash" | "nagad")}
-                    className="space-y-2.5"
-                  >
-                    <label
-                      htmlFor="payment-cod"
-                      className="flex items-center gap-3 cursor-pointer text-xs font-semibold text-content"
-                    >
-                      <RadioGroupItem value="cod" id="payment-cod" />
-                      <span>Cash on Delivery</span>
-                    </label>
-
-                    <label
-                      htmlFor="payment-bkash"
-                      className="flex items-center justify-between cursor-pointer text-xs font-semibold text-content"
-                    >
-                      <div className="flex items-center gap-3">
-                        <RadioGroupItem value="bkash" id="payment-bkash" />
-                        <span>bKash</span>
-                      </div>
-                      <span className="text-[10px] font-bold text-pink-600 border border-pink-300 px-1.5 py-0.5 rounded bg-pink-50">
-                        bKash
-                      </span>
-                    </label>
-
-                    <label
-                      htmlFor="payment-nagad"
-                      className="flex items-center justify-between cursor-pointer text-xs font-semibold text-content"
-                    >
-                      <div className="flex items-center gap-3">
-                        <RadioGroupItem value="nagad" id="payment-nagad" />
-                        <span>Nagad</span>
-                      </div>
-                      <span className="text-[10px] font-bold text-orange-600 border border-orange-300 px-1.5 py-0.5 rounded bg-orange-50">
-                        Nagad
-                      </span>
-                    </label>
-                  </RadioGroup>
-                </div>
-
-                {/* Privacy policy notice */}
-                <p className="text-[11px] text-content-body leading-relaxed">
-                  Your personal data will be used to process your order, support your experience throughout this website, and for other purposes described in our{" "}
-                  <Link href="/privacy" className="underline hover:text-primary">
-                    privacy policy
-                  </Link>
-                  .
-                </p>
-
-                {/* Place Order CTA Button */}
-                <Button
-                  type="submit"
-                  disabled={items.length === 0}
-                  size="lg"
-                  className="w-full py-6 uppercase tracking-wider text-sm font-bold bg-primary text-primary-fg hover:bg-primary-hover rounded-none shadow-md cursor-pointer disabled:opacity-50"
+            {/* Delivery Zone */}
+            <div className="space-y-2 pt-2">
+              <label className="text-xs font-semibold uppercase text-content-muted">
+                Delivery Area *
+              </label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label
+                  className={`flex items-center justify-between p-3.5 rounded-md border cursor-pointer ${
+                    shippingMethod === "inside"
+                      ? "border-primary bg-primary/5"
+                      : "border-border"
+                  }`}
                 >
-                  Place Order ৳ {total.toLocaleString("en-US", { minimumFractionDigits: 1 })}
-                </Button>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="radio"
+                      name="deliveryZone"
+                      checked={shippingMethod === "inside"}
+                      onChange={() => setShippingMethod("inside")}
+                    />
+                    <span className="text-sm font-medium">Inside Dhaka</span>
+                  </div>
+                  <span className="text-sm font-bold text-primary">
+                    ৳{insideDhakaCharge}
+                  </span>
+                </label>
+
+                <label
+                  className={`flex items-center justify-between p-3.5 rounded-md border cursor-pointer ${
+                    shippingMethod === "outside"
+                      ? "border-primary bg-primary/5"
+                      : "border-border"
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="radio"
+                      name="deliveryZone"
+                      checked={shippingMethod === "outside"}
+                      onChange={() => setShippingMethod("outside")}
+                    />
+                    <span className="text-sm font-medium">Outside Dhaka</span>
+                  </div>
+                  <span className="text-sm font-bold text-primary">
+                    ৳{outsideDhakaCharge}
+                  </span>
+                </label>
               </div>
+            </div>
+
+            {/* Payment Method (COD always active; bKash & Nagad disabled) */}
+            <div className="space-y-2 pt-2">
+              <label className="text-xs font-semibold uppercase text-content-muted">
+                Payment Method
+              </label>
+              <div className="space-y-2">
+                <label className="flex items-center justify-between p-3.5 rounded-md border border-primary bg-primary/5 cursor-pointer">
+                  <div className="flex items-center gap-2">
+                    <input type="radio" name="paymentMethod" checked readOnly />
+                    <span className="text-sm font-semibold">
+                      Cash on Delivery (COD)
+                    </span>
+                  </div>
+                  <span className="text-xs font-semibold text-emerald-600">
+                    Active
+                  </span>
+                </label>
+
+                <label className="flex items-center justify-between p-3.5 rounded-md border border-border bg-gray-100 opacity-60 cursor-not-allowed">
+                  <div className="flex items-center gap-2">
+                    <input type="radio" name="paymentMethod" disabled />
+                    <span className="text-sm font-medium text-gray-500">
+                      bKash
+                    </span>
+                  </div>
+                  <span className="text-xs text-gray-500">Disabled</span>
+                </label>
+
+                <label className="flex items-center justify-between p-3.5 rounded-md border border-border bg-gray-100 opacity-60 cursor-not-allowed">
+                  <div className="flex items-center gap-2">
+                    <input type="radio" name="paymentMethod" disabled />
+                    <span className="text-sm font-medium text-gray-500">
+                      Nagad
+                    </span>
+                  </div>
+                  <span className="text-xs text-gray-500">Disabled</span>
+                </label>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold uppercase text-content-muted">
+                Order Note (Optional)
+              </label>
+              <Input
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                placeholder="Any special delivery instructions..."
+              />
             </div>
           </div>
-        </form>
-      </div>
+        </div>
+
+        {/* Right: Order Summary */}
+        <div className="lg:col-span-5">
+          <div className="border border-border rounded-lg p-6 bg-background-surface space-y-5 sticky top-24">
+            <h2 className="text-lg font-bold text-content border-b border-border pb-3">
+              Order Summary
+            </h2>
+
+            <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
+              {items.map((item) => (
+                <div
+                  key={`${item.id}-${item.size}`}
+                  className="flex items-center justify-between gap-3 text-sm"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <img
+                      src={item.image}
+                      alt={item.name}
+                      className="w-12 h-14 object-cover rounded border border-border shrink-0"
+                    />
+                    <div className="min-w-0">
+                      <p className="font-medium text-content truncate">
+                        {item.name}
+                      </p>
+                      <p className="text-xs text-content-muted">
+                        Size: {item.size} × {item.quantity}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="font-semibold shrink-0">
+                    ৳{(item.price * item.quantity).toLocaleString()}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            <div className="border-t border-border pt-4 space-y-2 text-sm">
+              <div className="flex justify-between">
+                <span className="text-content-muted">Subtotal</span>
+                <span className="font-semibold">
+                  ৳{subtotal.toLocaleString()}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-content-muted">Delivery Charge</span>
+                <span className="font-semibold">
+                  ৳{shippingCost.toLocaleString()}
+                </span>
+              </div>
+              <div className="flex justify-between text-base font-bold border-t border-border pt-3">
+                <span>Total</span>
+                <span className="text-primary">৳{total.toLocaleString()}</span>
+              </div>
+            </div>
+
+            <Button
+              type="submit"
+              size="lg"
+              disabled={isLoading}
+              className="w-full bg-primary text-primary-fg hover:bg-primary/90"
+            >
+              {isLoading ? "Placing Order..." : "Confirm Order (COD)"}
+            </Button>
+          </div>
+        </div>
+      </form>
     </div>
   );
 }

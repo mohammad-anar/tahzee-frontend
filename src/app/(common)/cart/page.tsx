@@ -17,6 +17,8 @@ export default function CartPage() {
     updateQuantity,
     removeFromCart,
     subtotal,
+    insideDhakaCharge,
+    outsideDhakaCharge,
     shippingMethod,
     setShippingMethod,
     total,
@@ -208,9 +210,9 @@ export default function CartPage() {
                     >
                       <div className="flex items-center gap-2">
                         <RadioGroupItem value="inside" id="cart-shipping-inside" />
-                        <span>Inside Chittagong:</span>
+                        <span>Dhaka:</span>
                       </div>
-                      <span className="font-semibold text-content">৳ 70.0</span>
+                      <span className="font-semibold text-content">৳ {insideDhakaCharge.toFixed(1)}</span>
                     </label>
 
                     <label
@@ -219,17 +221,14 @@ export default function CartPage() {
                     >
                       <div className="flex items-center gap-2">
                         <RadioGroupItem value="outside" id="cart-shipping-outside" />
-                        <span>Outside Chittagong:</span>
+                        <span>Outside:</span>
                       </div>
-                      <span className="font-semibold text-content">৳ 150.0</span>
+                      <span className="font-semibold text-content">৳ {outsideDhakaCharge.toFixed(1)}</span>
                     </label>
                   </RadioGroup>
 
                   <p className="text-xs text-content-muted pt-1">
-                    Shipping to Dhaka.{" "}
-                    <button type="button" className="text-primary hover:underline font-semibold cursor-pointer">
-                      Change address
-                    </button>
+                    Delivering across Bangladesh.
                   </p>
                 </div>
 

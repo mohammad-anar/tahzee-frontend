@@ -2,7 +2,9 @@
 import { baseApi } from "@/redux/api/baseApi";
 
 interface LoginRequest {
-  email: string;
+  identifier?: string;
+  email?: string;
+  phone?: string;
   password: string;
 }
 
@@ -52,8 +54,8 @@ const authApi = baseApi.injectEndpoints({
     }),
     changePassword: builder.mutation({
       query: (user) => ({
-        url: "/auth/change-pass",
-        method: "PATCH",
+        url: "/auth/change-password",
+        method: "POST",
         body: user,
       }),
       invalidatesTags: ["auth"],

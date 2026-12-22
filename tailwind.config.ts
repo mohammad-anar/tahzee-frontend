@@ -67,6 +67,9 @@ export default {
           light: "#FEECEC",
         },
       },
+      borderRadius: {
+        xs: "2px",
+      },
       screens: {
         xs: "540px",
       },

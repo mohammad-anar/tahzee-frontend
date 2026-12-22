@@ -2,15 +2,25 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Search, Heart, ShoppingBag, User } from "lucide-react";
+import { Heart, ShoppingBag, User } from "lucide-react";
+import { useSelector } from "react-redux";
 import NavMenu from "./NavMenu";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
+import { RootState } from "@/redux/store";
 
 const ForPc = () => {
   const { openCart, totalCount } = useCart();
   const { wishlistCount } = useWishlist();
+  const user = useSelector((state: RootState) => state.auth?.user);
+  const accessToken = useSelector((state: RootState) => state.auth?.accessToken);
+
+  const accountHref = accessToken
+    ? user?.role === "ADMIN"
+      ? "/dashboard"
+      : "/profile"
+    : "/login";
 
   return (
     <div className="w-full bg-background border-b border-border shadow-xs">
@@ -19,7 +29,7 @@ const ForPc = () => {
         <Link href="/" className="flex items-center gap-2 py-1">
           <Image
             src="/logo/logo.png"
-            alt="Zanass Logo"
+            alt="Tahzee Logo"
             width={140}
             height={42}
             priority
@@ -27,23 +37,13 @@ const ForPc = () => {
           />
         </Link>
 
-        {/* Center NavMenu */}
+        {/* Center NavMenu (Home, Shop + nav-enabled categories) */}
         <NavMenu />
 
-        {/* Right Action Icons */}
+        {/* Right Action Icons (No Search Bar) */}
         <div className="flex items-center gap-2">
-          {/* Search */}
-          <Button
-            variant="ghost"
-            size="icon"
-            className="text-content hover:text-primary hover:bg-background-surface rounded-full cursor-pointer"
-            aria-label="Search"
-          >
-            <Search className="w-5 h-5" />
-          </Button>
-
           {/* User Account */}
-          <Link href="/login">
+          <Link href={accountHref}>
             <Button
               variant="ghost"
               size="icon"
