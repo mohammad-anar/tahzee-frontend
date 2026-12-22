@@ -227,7 +227,7 @@ export default function UserLayout({ children }: UserLayoutProps) {
             {userName}
           </p>
           <span className="inline-block text-[10px] font-semibold text-[#7F3834] bg-[#F5EDEC] px-1.5 py-0.5 rounded-xs">
-            {initialUserProfile.membershipTier} Member
+            Tahzee Member
           </span>
         </div>
       </div>
