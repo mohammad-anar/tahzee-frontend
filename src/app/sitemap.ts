@@ -33,7 +33,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   let productRoutes: MetadataRoute.Sitemap = [];
-  let categoryRoutes: MetadataRoute.Sitemap = [];
+  const categoryRoutes: MetadataRoute.Sitemap = [];
 
   try {
     const [prodRes, catRes] = await Promise.all([
